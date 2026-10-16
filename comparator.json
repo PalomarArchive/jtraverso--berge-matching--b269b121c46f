@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "BergeTheorem.isMaximum_iff_not_exists_augmenting",
+    "BergeTheorem.two_mul_card_add_le",
+    "BergeTheorem.exists_tutte_berge"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
