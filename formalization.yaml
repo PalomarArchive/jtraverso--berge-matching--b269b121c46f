@@ -2,13 +2,16 @@
 version: "v0.4"
 
 project:
-  name: "Berge's theorem and the Tutte–Berge formula"
+  name: "Berge's theorem, the Tutte–Berge formula and the Gallai–Edmonds theorem"
   description: >-
     A Lean 4 / Mathlib formalization of Berge's augmenting path theorem (a matching is maximum if
     and only if there is no augmenting path) and of the Tutte–Berge formula (the maximum size of a
     matching is the minimum over vertex sets U of (|V| + |U| − odd(G − U)) / 2), with the weak
     inequality for all matchings and vertex sets; the formula is derived from Mathlib's Tutte
-    theorem by adding universal vertices.
+    theorem by adding universal vertices. Version 2 adds the Gallai–Edmonds structure theorem:
+    with D the vertices missed by some maximum matching, A their neighbours outside D and C the
+    rest, the components of G[D] are factor-critical, G[C] has a perfect matching, every maximum
+    matching matches A into distinct components of G[D], and 2ν(G) = |V| + |A| − c(G[D]).
   authors:
     - "Juan Pablo Traverso Gianini"
   license: "Apache-2.0"
@@ -39,6 +42,36 @@ sources:
     note: "The Tutte–Berge formula; no DOI."
     license: "unknown"
     author_endorsement: "n/a"
+  - title: "Paths, trees, and flowers"
+    authors:
+      - "Jack Edmonds"
+    id: "doi:10.4153/CJM-1965-045-4"
+    type: "paper"
+    location: "Canadian Journal of Mathematics 17 (1965), 449–467"
+    relationship: "formalizes"
+    note: "The Gallai–Edmonds structure theorem (version 2)."
+    license: "unknown"
+    author_endorsement: "n/a"
+  - title: "Maximale Systeme unabhängiger Kanten"
+    authors:
+      - "Tibor Gallai"
+    type: "paper"
+    location: "Magyar Tudományos Akadémia Matematikai Kutató Intézetének Közleményei 9 (1964), 401–413"
+    relationship: "formalizes"
+    note: "The Gallai–Edmonds structure theorem (version 2); no DOI."
+    license: "unknown"
+    author_endorsement: "n/a"
+  - title: "Matching Theory"
+    authors:
+      - "László Lovász"
+      - "Michael D. Plummer"
+    id: "doi:10.1090/chel/367"
+    type: "book"
+    location: "AMS Chelsea Publishing (2009), Chapter 3"
+    relationship: "background"
+    note: "Textbook account of the Gallai–Edmonds theorem."
+    license: "all rights reserved"
+    author_endorsement: "n/a"
   - title: "The factorization of linear graphs"
     authors:
       - "W. T. Tutte"
@@ -53,7 +86,9 @@ sources:
 status:
   scope: >-
     Proved for finite simple graphs (any universe): Berge's theorem for every matching, the weak
-    Tutte–Berge inequality for every matching and vertex set, and the Tutte–Berge formula.
+    Tutte–Berge inequality for every matching and vertex set, and the Tutte–Berge formula; the
+    Gallai–Edmonds structure theorem (all four parts) for every finite simple graph and every
+    maximum matching.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -64,9 +99,11 @@ automation:
       models: ["Aristotle (Harmonic)"]
       framework: "Aristotle CLI"
       tool_setup: >-
-        Produced the proofs in one run from the formal statements and proof plans (the files were
-        republished on request after a delivery glitch); the return was audited (statements and
-        headers unchanged, no added axioms) and rebuilt locally.
+        Produced the proofs in one run per version from the formal statements and proof plans
+        (for version 1 the files were republished on request after a delivery glitch; for version
+        2 it replaced the suggested inclusion-maximal barrier, which does not work, by a barrier
+        minimising the odd-component vertices); each return was audited (statements and headers
+        unchanged, reused library unchanged, no added axioms) and rebuilt locally.
       cost:
         wall_time: "about one hour"
         spend_usd: "not tracked"
@@ -76,9 +113,11 @@ automation:
       models: ["Claude Opus 5.5"]
       framework: "Claude Code (Anthropic)"
       tool_setup: >-
-        Statement design, proof plans, integration and review of the Aristotle return, and the
-        Palomar packaging, checked with `lake build` and `#print axioms` (Lean v4.35.0-rc3,
-        Mathlib c55e6e786f49471c72fbddbec5415808896aec1e).
+        Statement design (version 2 statements checked exhaustively on all graphs with at most
+        seven vertices), proof plans, integration and review of the Aristotle returns, and the
+        Palomar packaging (definitions reproduced verbatim), checked with `lake build`,
+        `#print axioms` and a comparison of the elaborated Challenge and Solution declarations
+        (Lean v4.35.0-rc3, Mathlib c55e6e786f49471c72fbddbec5415808896aec1e).
       cost:
         wall_time: "about one hour"
         spend_usd: "subscription-based"
@@ -88,7 +127,7 @@ automation:
   notes: >-
     The results were chosen by the human author; the Lean proofs are AI-generated and
     mechanically verified (no `sorry`, axioms limited to propext, Classical.choice and Quot.sound,
-    identical elaborated types for the Challenge/Solution pair).
+    identical elaborated types and definitions for the Challenge/Solution pair).
 
 fidelity:
   divergences: >-
@@ -97,7 +136,13 @@ fidelity:
     distinct vertices not covered by the matching whose i-th edge lies in the matching exactly
     when i is odd. odd(G − U) is the number of odd connected components of `G − U` as in Mathlib's
     `IsTutteViolator`. The formula is stated existentially (a matching and a set U attaining
-    equality), which with the weak inequality is the minimax.
+    equality), which with the weak inequality is the minimax. For Gallai–Edmonds, a maximum
+    matching is a matching whose edge set is at least as large (`Set.ncard`) as that of every
+    matching; D, A and C are vertex sets; "S has a perfect matching" means some matching of G has
+    vertex set exactly S; components of G[D] are the connected components of `G.induce D`, with
+    their vertex sets read back in V; factor-critical is stated as: for every vertex v of a
+    component K, K minus v has a perfect matching. The near-perfect condition on a component is
+    stated as: of any two distinct vertices of the component, at least one is matched inside it.
 
 review:
   status: "agent-reviewed"
@@ -105,9 +150,11 @@ review:
     - "Claude Opus 5.5 (AI agent in Claude Code, acting for the author)"
   notes: >-
     Agent review by Claude Opus 5.5, distinct from the mechanical verification: the agent
-    compared the statements with Berge's theorem and the Tutte–Berge formula, checked that the
-    Aristotle return left every statement and header unchanged, and confirmed by `lake build`,
-    `#print axioms` and a comparison of the fully elaborated Challenge and Solution types that the
+    compared the statements with Berge's theorem, the Tutte–Berge formula and the Gallai–Edmonds
+    theorem, checked the version 2 statements exhaustively on all graphs with at most seven
+    vertices, checked that each Aristotle return left every statement, definition and header and
+    the reused library unchanged, and confirmed by `lake build`, `#print axioms` and a comparison
+    of the fully elaborated Challenge and Solution declarations that the
     proofs use no `sorry` and only propext, Classical.choice and Quot.sound. The author directed
     the work and approved the statements. No independent human mathematical review has been
     performed. The results are classical; no mathematical novelty is claimed.
@@ -125,6 +172,22 @@ alignment:
       status: "proved"
     - source: "Tutte–Berge formula (Berge 1958)"
       lean: "BergeTheorem.exists_tutte_berge"
+      module: "Challenge"
+      status: "proved"
+    - source: "Gallai–Edmonds (1963–65): components of G[D] are factor-critical"
+      lean: "GallaiEdmondsTheorem.factorCritical"
+      module: "Challenge"
+      status: "proved"
+    - source: "Gallai–Edmonds (1963–65): G[C] has a perfect matching"
+      lean: "GallaiEdmondsTheorem.perfectMatching_C"
+      module: "Challenge"
+      status: "proved"
+    - source: "Gallai–Edmonds (1963–65): structure of every maximum matching"
+      lean: "GallaiEdmondsTheorem.maximumMatching_structure"
+      module: "Challenge"
+      status: "proved"
+    - source: "Gallai–Edmonds formula: 2ν(G) = |V| + |A| − c(G[D])"
+      lean: "GallaiEdmondsTheorem.two_mul_card_add"
       module: "Challenge"
       status: "proved"
 

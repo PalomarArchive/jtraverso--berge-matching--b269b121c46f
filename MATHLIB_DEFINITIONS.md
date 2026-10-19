@@ -1,4 +1,4 @@
-# Mathlib definitions used in Challenge.lean (Berge's theorem and the Tutte–Berge formula)
+# Mathlib definitions used in Challenge.lean (Berge's theorem, the Tutte–Berge formula and the Gallai–Edmonds theorem)
 
 Verbatim excerpts of the Mathlib definitions used by the statements in `Challenge.lean`, at the
 pinned Mathlib revision `c55e6e786f49471c72fbddbec5415808896aec1e` (tag `v4.35.0-rc3`, repository
@@ -234,4 +234,34 @@ noncomputable def ncard (s : Set α) : ℕ := ENat.toNat s.encard
   If `α` is infinite, `Nat.card α = 0`. -/
 protected def card (α : Type*) : ℕ :=
   toNat (mk α)
+```
+
+## SimpleGraph.induce
+
+`Mathlib/Combinatorics/SimpleGraph/Maps.lean`, line 227:
+
+```lean
+/-- Restrict a graph to the vertices in the set `s`, deleting all edges incident to vertices
+outside the set. This is a wrapper around `SimpleGraph.comap`. -/
+abbrev induce (s : Set V) (G : SimpleGraph V) : SimpleGraph s :=
+  G.comap (Function.Embedding.subtype _)
+```
+
+## SimpleGraph.ConnectedComponent
+
+`Mathlib/Combinatorics/SimpleGraph/Connectivity/Connected.lean`, line 390:
+
+```lean
+/-- The quotient of `V` by the `SimpleGraph.Reachable` relation gives the connected
+components of a graph. -/
+def ConnectedComponent := Quot G.Reachable
+```
+
+## SimpleGraph.connectedComponentMk
+
+`Mathlib/Combinatorics/SimpleGraph/Connectivity/Connected.lean`, line 393:
+
+```lean
+/-- Gives the connected component containing a particular vertex. -/
+def connectedComponentMk (v : V) : G.ConnectedComponent := Quot.mk G.Reachable v
 ```

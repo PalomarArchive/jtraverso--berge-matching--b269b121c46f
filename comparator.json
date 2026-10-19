@@ -4,7 +4,11 @@
   "theorem_names": [
     "BergeTheorem.isMaximum_iff_not_exists_augmenting",
     "BergeTheorem.two_mul_card_add_le",
-    "BergeTheorem.exists_tutte_berge"
+    "BergeTheorem.exists_tutte_berge",
+    "GallaiEdmondsTheorem.factorCritical",
+    "GallaiEdmondsTheorem.perfectMatching_C",
+    "GallaiEdmondsTheorem.maximumMatching_structure",
+    "GallaiEdmondsTheorem.two_mul_card_add"
   ],
   "definition_names": [],
   "permitted_axioms": [
